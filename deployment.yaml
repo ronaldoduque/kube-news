@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgresql
+spec:
+  selector:
+    matchLabels:
+      app: postgresql
+  template:
+    metadata:
+      labels:
+        app: postgresql
+    spec:
+      containers:
+      - name: postgresql
+        image: postgres:15.0
+        ports:
+        - containerPort: 5432
+        env: 
+          - name: POSTGRES_PASSWORD
+            value: "Pg#123"
+          - name: POSTGRES_USER
+            value: "kubedevnews"
+          - name: POSTGRES_DB
+            value: "kubedevnews"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql
+spec:
+  selector:
+    app: postgresql
+  ports:
+  - port: 5432
+    targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubenews
+spec:
+  selector:
+    matchLabels:
+      app: kubenews
+  template:
+    metadata:
+      labels:
+        app: kubenews
+    spec:
+      containers:
+      - name: kubenews
+        image: rderesener/kube_news:v1
+        ports:
+        - containerPort: 8080
+        env: 
+          - name: DB_PASSWORD
+            value: "Pg#123"
+          - name: DB_USERNAME
+            value: "kubedevnews"
+          - name: DB_DATABASE
+            value: "kubedevnews"
+          - name: DB_HOST
+            value: postgresql
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubenews
+spec:
+  selector:
+    app: kubenews
+  ports:
+  - port: 80
+    targetPort: 8080
+    nodePort: 30000
+  type: NodePort
+  
+
+
+
+
